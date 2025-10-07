@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teaching Exam Quiz Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            color: #0f172a;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 20%);
+            z-index: -1;
+        }
+        
+        .news-ticker {
+            background: linear-gradient(90deg, #dc2626, #ea580c);
+            color: white;
+            padding: 8px 0;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .news-content {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 25s linear infinite;
+        }
+        
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        header {
+            background: linear-gradient(90deg, #0f172a, #1e3a8a);
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #timer {
+            background: rgba(220, 38, 38, 0.9);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 18px;
+            color: #fef3c7;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 25px auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h2 {
+            margin-top: 0;
+            color: #1e3a8a;
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .question {
+            font-weight: 600;
+            margin: 15px 0;
+            font-size: 18px;
+            line-height: 1.5;
+            color: #0f172a;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #0284c7;
+        }
+        
+        .options label {
+            display: block;
+            margin: 10px 0;
+            padding: 12px 15px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .options label:hover {
+            background: #dbeafe;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(90deg, #0284c7, #0369a1);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+        }
+        
+        button:hover {
+            background: linear-gradient(90deg, #0369a1, #075985);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(2, 132, 199, 0.4);
+        }
+        
+        #result {
+            display: none;
+            text-align: center;
+            font-weight: bold;
+            font-size: 20px;
+            margin-top: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-top: 25px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 10px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .correct {
+            background: #dcfce7 !important;
+            border: 2px solid #16a34a !important;
+        }
+        
+        .wrong {
+            background: #fecaca !important;
+            border: 2px solid #dc2626 !important;
+        }
+        
+        .social-links {
+            margin-top: 15px;
+        }
+        
+        .social-links a {
+            margin: 0 10px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            color: #facc15;
+            text-decoration: underline;
+        }
+        
+        .join-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .join-section p {
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #0c4a6e;
+        }
+        
+        .join-section button {
+            background: linear-gradient(90deg, #16a34a, #15803d);
+            margin: 0 10px;
+            padding: 12px 25px;
+        }
+        
+        .join-section button:hover {
+            background: linear-gradient(90deg, #15803d, #166534);
+        }
+        
+        #wrongList {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #ffedd5, #fed7aa);
+            border-left: 5px solid #ea580c;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .question-counter {
+            text-align: right;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+        
+        .floating-icons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+        }
+        
+        .floating-icons div {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            animation: float 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+        
+        .floating-icons div:nth-child(2) {
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation-delay: 0.5s;
+        }
+        
+        .floating-icons div:nth-child(3) {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            animation-delay: 1s;
+        }
+        
+        .floating-icons div:nth-child(4) {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            animation-delay: 1.5s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Quiz Selection Styles */
+        .quiz-selection {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .quiz-card {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            max-width: 300px;
+            min-width: 250px;
+        }
+        
+        .quiz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .quiz-card h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-card p {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .quiz-card .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal h3 {
+            color: #1e3a8a;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .modal-buttons .btn-primary {
+            background: linear-gradient(90deg, #16a34a, #15803d);
+            color: white;
+            border: none;
+        }
+        
+        .modal-buttons .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        
+        .modal-buttons button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Subject Selection Styles */
+        .subject-selection {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .subject-card {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            max-width: 300px;
+            min-width: 250px;
+        }
+        
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subject-card h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        
+        .subject-card p {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .subject-card .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .back-button {
+            background: linear-gradient(90deg, #475569, #334155);
+            margin-bottom: 20px;
+        }
+        
+        .back-button:hover {
+            background: linear-gradient(90deg, #334155, #1e293b);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+                margin: 15px;
+            }
+            
+            .question {
+                font-size: 16px;
+            }
+            
+            .quiz-selection, .subject-selection {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .quiz-card, .subject-card {
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="news-ticker">
+        <div class="news-content">
+            📢 Govt Teacher News:UP शिक्षक भर्ती परीक्षा की नई तिथि जारी | EMRS 2025 के लिए आवेदन प्रक्रिया शुरू | DSSSB TGT 2025 के लिए आवेदन प्रक्रिया शुरू | शिक्षकों के लिए विशेष प्रशिक्षण कार्यक्रम | NEP 2020 के तहत नए पाठ्यक्रम की जानकारी | UGC NET DEC 2025 Notification Out | 
+        </div>
+    </div>
+    
+    <header>
+        <div class="header-content">
+            <div class="header-title">
+                📚 Teaching Exam Quiz Platform
+            </div>
+            <div id="timer">05:00</div>
+        </div>
+    </header>
+
+    <div class="container" id="main-container">
+        <!-- Content will be loaded here -->
+    </div>
+    
+    <div class="floating-icons">
+        <div>📚</div>
+        <div>💻</div>
+        <div>🔔</div>
+        <div onclick="openJoinModal()">👥</div>
+    </div>
+
+    <!-- Join Us Modal -->
+    <div id="joinModal" class="modal">
+        <div class="modal-content">
+            <h3>हमसे जुड़ें! 🚀</h3>
+            <p>अधिक प्रैक्टिस टेस्ट, स्टडी मटेरियल और एक्सपर्ट गाइडेंस के लिए हमारे प्रीमियम कोर्स में शामिल हों।</p>
+            <p><strong>विशेष ऑफर:</strong> अभी ज्वाइन करें और 20% छूट पाएं!</p>
+            <div class="modal-buttons">
+                <button class="btn-primary" onclick="joinPaidCourse()">प्रीमियम कोर्स ज्वाइन करें</button>
+                <button class="btn-secondary" onclick="closeJoinModal()">बाद में</button>
+            </div>
+            <div class="social-links" style="margin-top: 20px;">
+                <p style="font-size: 14px; color: #475569;">या हमारे फ्री चैनल से जुड़ें:</p>
+                <a href="https://t.me/Govteacherupdates" target="_blank">Telegram चैनल</a> |
+                <a href="https://www.youtube.com/channel/UC7dTV-yw2CdSdm_xHmtUraA" target="_blank">YouTube चैनल</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2025 Teaching Exam Quizzes | Created by Anurag | Govt Teacher News Updates
+        <div class="social-links">
+            <a href="https://t.me/Govteacherupdates" target="_blank">Join Telegram</a> |
+            <a href="https://www.youtube.com/channel/UC7dTV-yw2CdSdm_xHmtUraA" target="_blank">YouTube Channel</a> |
+            <a href="#" onclick="openJoinModal()">Join Premium Course</a>
+        </div>
+    </footer>
+
+    <script>
+        // Quiz data for different subjects
+        const quizData = {
+            ict: {
+                name: "ICT (सूचना एवं संचार प्रौद्योगिकी)",
+                tests: {
+                    test1: [
+                        {q:"CPU का पूरा नाम क्या है?",options:["सेंट्रल प्रोसेस यूनिट","सेंट्रल प्रोसेसिंग यूनिट","कंप्यूटर पर्सनल यूनिट","कंट्रोल प्रोसेसिंग यूनिट"],a:"सेंट्रल प्रोसेसिंग यूनिट"},
+                        {q:"निम्नलिखित में से कौन सा वोलटाइल मेमोरी है?",options:["ROM","RAM","फ्लैश मेमोरी","हार्ड डिस्क"],a:"RAM"},
+                        {q:"HTTP का पूरा नाम क्या है?",options:["हाइपरटेक्स्ट ट्रांसफर प्रोटोकॉल","हाइपरटेक्स्ट ट्रांसमिशन प्रोटोकॉल","हाईटेक्स्ट ट्रांसफर प्रोटोकॉल","हाइपरलिंक ट्रांसफर टेक्स्ट प्रोटोकॉल"],a:"हाइपरटेक्स्ट ट्रांसफर प्रोटोकॉल"},
+                        {q:"निम्नलिखित में से कौन इनपुट डिवाइस नहीं है?",options:["कीबोर्ड","माउस","मॉनिटर","स्कैनर"],a:"मॉनिटर"},
+                        {q:"कंप्यूटर को इंटरनेट से जोड़ने के लिए कौन सा डिवाइस उपयोग होता है?",options:["मोडेम","प्रिंटर","CPU","स्कैनर"],a:"मोडेम"}
+                    ],
+                    test2: [
+                        {q:"निम्नलिखित में से कौन नॉन-वोलटाइल मेमोरी है?",options:["RAM","कैश","ROM","रजिस्टर"],a:"ROM"},
+                        {q:"GUI का पूरा नाम क्या है?",options:["जनरल यूज़र इंटरफेस","ग्राफिकल यूज़र इंटरफेस","ग्लोबल यूज़र इंटरफेस","ग्राफ यूज़र इंटरैक्शन"],a:"ग्राफिकल यूज़र इंटरफेस"},
+                        {q:"ईमेल भेजने के लिए कौन सा प्रोटोकॉल उपयोग होता है?",options:["FTP","SMTP","HTTP","IMAP"],a:"SMTP"},
+                        {q:"निम्नलिखित में से कौन ऑपरेटिंग सिस्टम का उदाहरण है?",options:["Python","Linux","Java","HTML"],a:"Linux"},
+                        {q:"Microsoft Word किस प्रकार का सॉफ़्टवेयर है?",options:["सिस्टम सॉफ़्टवेयर","एप्लिकेशन सॉफ़्टवेयर","यूटिलिटी सॉफ़्टवेयर","फर्मवेयर"],a:"एप्लिकेशन सॉफ़्टवेयर"}
+                    ],
+                    test3: [
+                        {q:"निम्नलिखित में से कौन डेटा स्टोरेज के लिए उपयोग होता है?",options:["मदरबोर्ड","हार्ड डिस्क","CPU","RAM"],a:"हार्ड डिस्क"},
+                        {q:"नेटवर्क में अनधिकृत पहुँच को रोकने के लिए कौन सा उपयोग होता है?",options:["फ़ायरवॉल","ब्राउज़र","स्विच","हब"],a:"फ़ायरवॉल"},
+                        {q:"कंप्यूटर का मस्तिष्क कौन सा है?",options:["GPU","CPU","RAM","हार्ड डिस्क"],a:"CPU"},
+                        {q:"निम्नलिखित में से कौन सर्च इंजन है?",options:["Google","Gmail","Yahoo Mail","Outlook"],a:"Google"},
+                        {q:"निम्नलिखित में से कौन सा मैलवेयर का प्रकार है?",options:["Trojan","फ़ायरवॉल","राउटर","एंटीवायरस"],a:"Trojan"}
+                    ],
+                    test4: [
+                        {q:"ICT का पूर्ण रूप क्या है?",options:["इंटरनेट कंप्यूटर टेक्नोलॉजी","इंफॉर्मेशन कंट्रोल टूल","इंफॉर्मेशन एंड कम्युनिकेशन टेक्नोलॉजी","इंटीग्रेटेड कंप्यूटर तकनीक"],a:"इंफॉर्मेशन एंड कम्युनिकेशन टेक्नोलॉजी"},
+                        {q:"शिक्षा में ई-लर्निंग (E-Learning) का मुख्य माध्यम क्या है?",options:["पुस्तकें","ब्लैकबोर्ड","इलेक्ट्रॉनिक मीडिया (इंटरनेट, कंप्यूटर)","नोट्स"],a:"इलेक्ट्रॉनिक मीडिया (इंटरनेट, कंप्यूटर)"},
+                        {q:"RAM किस प्रकार की मेमोरी है?",options:["स्थायी मेमोरी (Permanent Memory)","सहायक मेमोरी (Auxiliary Memory)","अस्थायी या परिवर्तनशील मेमोरी (Volatile Memory)","केवल रीड-ओनली मेमोरी"],a:"अस्थायी या परिवर्तनशील मेमोरी (Volatile Memory)"},
+                        {q:"भारत सरकार द्वारा शुरू किया गया MOOCs (मैसिव ओपन ऑनलाइन कोर्सेज) प्लेटफॉर्म कौन सा है?",options:["दीक्षा (DIKSHA)","स्वयं (SWAYAM)","ई-पाठशाला","निष्ठा (NISHTHA)"],a:"स्वयं (SWAYAM)"},
+                        {q:"एक किलोबाइट (KB) में कितने बाइट्स होते हैं?",options:["1000","1024","8","1048"],a:"1024"}
+                    ],
+                    test5: [
+                        {q:"कंप्यूटर में डेटा को स्थायी रूप से (Permanently) कहाँ स्टोर किया जाता है?",options:["RAM","CPU","हार्ड डिस्क (Hard Disk)","कैश मेमोरी"],a:"हार्ड डिस्क (Hard Disk)"},
+                        {q:"ई-मेल (E-mail) पते के दो मुख्य भाग कौन से हैं?",options:["उपयोगकर्ता नाम और पासवर्ड","उपयोगकर्ता नाम और डोमेन नाम","प्रोटोकॉल और डोमेन नाम","सर्वर और क्लाइंट"],a:"उपयोगकर्ता नाम और डोमेन नाम"},
+                        {q:"कंप्यूटर में 'OS' का पूरा नाम क्या है?",options:["ऑपरेटिंग सिस्टम","ऑपरेशन सॉफ्टवेयर","ऑफिस सिस्टम","ऑनलाइन सर्विस"],a:"ऑपरेटिंग सिस्टम"},
+                        {q:"कंप्यूटर वायरस क्या है?",options:["एक हार्डवेयर डिवाइस","एक प्रकार का सॉफ्टवेयर जो कंप्यूटर को नुकसान पहुंचा सकता है","एक एंटीवायरस प्रोग्राम","एक प्रकार की मेमोरी"],a:"एक प्रकार का सॉफ्टवेयर जो कंप्यूटर को नुकसान पहुंचा सकता है"},
+                        {q:"इंटरनेट पर 'URL' का पूरा नाम क्या है?",options:["यूनिवर्सल रिसोर्स लोकेटर","यूनाइटेड रीडिंग लिंक","यूजर रिसोर्स लैंग्वेज","यूनिवर्सल रीडिंग लिंक"],a:"यूनिवर्सल रिसोर्स लोकेटर"}
+                    ]
+                }
+            },
+            gs: {
+                name: "General Studies (सामान्य अध्ययन)",
+                tests: {
+                    test1: [
+                        {q:"भारत में आर्य किस दिशा से आए थे?",options:["उत्तर","दक्षिण","पूर्व","पश्चिम"],a:"उत्तर"},
+                        {q:"महात्मा गांधी का पहला सत्याग्रह आंदोलन कहाँ हुआ था?",options:["चंपारण","खेड़ा","अहमदाबाद","बांधवगढ़"],a:"चंपारण"},
+                        {q:"मुगल साम्राज्य की स्थापना किसने की?",options:["अकबर","बाबर","हुमायूं","शेरशाह"],a:"बाबर"},
+                        {q:"दिल्ली सल्तनत का प्रथम शासक कौन था?",options:["कुतुबुद्दीन ऐबक","इल्तुतमिश","अलाउद्दीन खिलजी","बलबन"],a:"कुतुबुद्दीन ऐबक"},
+                        {q:"1857 की क्रांति का तात्कालिक कारण क्या था?",options:["वेतन में कटौती","कारतूसों में गाय-सुअर की चर्बी","कर वृद्धि","राजनीतिक कारण"],a:"कारतूसों में गाय-सुअर की चर्बी"}
+                    ],
+                    test2: [
+                        {q:"अशोक का धर्म प्रचारक महेंद्र कहाँ भेजा गया था?",options:["नेपाल","श्रीलंका","थाईलैंड","चीन"],a:"श्रीलंका"},
+                        {q:"स्वराज मेरा जन्मसिद्ध अधिकार है किसने कहा?",options:["नेहरू","गांधी","बाल गंगाधर तिलक","सुभाष बोस"],a:"बाल गंगाधर तिलक"},
+                        {q:"विश्व की सबसे लंबी नदी कौन सी है?",options:["अमेजन","नाइल","गंगा","यांग्त्सी"],a:"नाइल"},
+                        {q:"भारत की मुख्य जलवायु प्रकार कौन सी है?",options:["उष्णकटिबंधीय मानसूनी","शीतोष्ण","मरुस्थलीय","आर्कटिक"],a:"उष्णकटिबंधीय मानसूनी"},
+                        {q:"सूर्य से पृथ्वी की औसत दूरी कितनी है?",options:["9.3 मिलियन मील","93 मिलियन मील","39 मिलियन मील","193 मिलियन मील"],a:"93 मिलियन मील"}
+                    ],
+                    test3: [
+                        {q:"साइलेंट वैली कहाँ स्थित है?",options:["केरल","तमिलनाडु","कर्नाटक","ओडिशा"],a:"केरल"},
+                        {q:"भारत की सबसे बड़ी झील कौन सी है?",options:["चिल्का झील","वुलर झील","पुलिकट झील","सांभर झील"],a:"वुलर झील"},
+                        {q:"पृथ्वी की सबसे बाहरी परत को क्या कहते हैं?",options:["मैंटल","कोर","क्रस्ट","लिथोस्फीयर"],a:"क्रस्ट"},
+                        {q:"भारत की सबसे ऊँची चोटी कौन सी है?",options:["कंचनजंगा","एवरेस्ट","धौलागिरी","नंदा देवी"],a:"कंचनजंगा"},
+                        {q:"भारत का संविधान कब लागू हुआ?",options:["26 जनवरी 1947","15 अगस्त 1947","26 जनवरी 1950","2 अक्टूबर 1950"],a:"26 जनवरी 1950"}
+                    ],
+                    test4: [
+                        {q:"संविधान की प्रस्तावना में भारत को क्या कहा गया है?",options:["संघीय राज्य","राज्य संघ","संपूर्ण प्रभुत्व संपन्न गणराज्य","धर्मनिरपेक्ष संघ"],a:"संपूर्ण प्रभुत्व संपन्न गणराज्य"},
+                        {q:"राज्यसभा के सदस्यों का कार्यकाल कितने वर्षों का होता है?",options:["4 वर्ष","5 वर्ष","6 वर्ष","7 वर्ष"],a:"6 वर्ष"},
+                        {q:"भारत के राष्ट्रपति का चुनाव कौन करता है?",options:["जनता","संसद","राज्य विधानसभाएँ","निर्वाचक मंडल"],a:"निर्वाचक मंडल"},
+                        {q:"संविधान में संशोधन की प्रक्रिया किस अनुच्छेद में है?",options:["368","370","356","324"],a:"368"},
+                        {q:"भारत में योजना आयोग की स्थापना कब हुई थी?",options:["1947","1950","1952","1962"],a:"1950"}
+                    ],
+                    test5: [
+                        {q:"मुद्रास्फीति का अर्थ है —",options:["मूल्य स्तर का गिरना","मूल्य स्तर का बढ़ना","मुद्रा का अवमूल्यन","उत्पादन में वृद्धि"],a:"मूल्य स्तर का बढ़ना"},
+                        {q:"GDP का पूरा नाम क्या है?",options:["ग्रॉस डोमेस्टिक प्रोडक्ट","ग्रेट डिविजनल प्रोडक्ट","ग्लोबल डेवलपमेंट प्रोजेक्ट","ग्रॉस डिस्काउंट प्राइस"],a:"ग्रॉस डोमेस्टिक प्रोडक्ट"},
+                        {q:"भारतीय रिजर्व बैंक की स्थापना कब हुई?",options:["1930","1935","1947","1951"],a:"1935"},
+                        {q:"भारत में ग्रीन रिवॉल्यूशन किससे जुड़ा है?",options:["औद्योगिक क्षेत्र","कृषि क्षेत्र","सेवा क्षेत्र","परिवहन"],a:"कृषि क्षेत्र"},
+                        {q:"नोटबंदी कब की गई थी?",options:["2014","2015","2016","2017"],a:"2016"}
+                    ]
+                }
+            },
+            teaching: {
+                name: "Teaching Aptitude (शिक्षण अभिवृत्ति)",
+                tests: {
+                    test1: [
+                        {q:"शिक्षण का सबसे महत्वपूर्ण उद्देश्य क्या है?",options:["ज्ञान प्रदान करना","विद्यार्थियों का सर्वांगीण विकास","परीक्षा पास कराना","नौकरी के लिए तैयार करना"],a:"विद्यार्थियों का सर्वांगीण विकास"},
+                        {q:"एक अच्छे शिक्षक में कौन सा गुण सबसे महत्वपूर्ण है?",options:["विषय ज्ञान","धैर्य","संवाद कौशल","सभी गुण महत्वपूर्ण हैं"],a:"सभी गुण महत्वपूर्ण हैं"},
+                        {q:"शिक्षण में 'बाल केंद्रित शिक्षा' का क्या अर्थ है?",options:["बच्चों को केंद्र में रखकर शिक्षण","केवल बच्चों के लिए शिक्षा","बच्चों द्वारा चलाई जाने वाली कक्षा","बच्चों को केंद्र में बैठाना"],a:"बच्चों को केंद्र में रखकर शिक्षण"},
+                        {q:"शिक्षण का सबसे प्रभावी तरीका कौन सा है?",options:["केवल व्याख्यान","केवल प्रयोग","बहु-विधि दृष्टिकोण","केवल पुस्तक अध्ययन"],a:"बहु-विधि दृष्टिकोण"},
+                        {q:"एक शिक्षक को कक्षा में अनुशासन बनाए रखने के लिए क्या करना चाहिए?",options:["सख्त नियम बनाना","छात्रों से दोस्ती करना","नियमों का स्पष्टीकरण और उचित अनुशासन","छात्रों को स्वतंत्र छोड़ देना"],a:"नियमों का स्पष्टीकरण और उचित अनुशासन"}
+                    ],
+                    test2: [
+                        {q:"शिक्षण में मूल्यांकन का प्रमुख उद्देश्य क्या है?",options:["छात्रों को रैंक देना","छात्रों की प्रगति का आकलन","छात्रों को डराना","शिक्षक की क्षमता दिखाना"],a:"छात्रों की प्रगति का आकलन"},
+                        {q:"एक शिक्षक को पाठ योजना क्यों बनानी चाहिए?",options:["स्कूल प्रबंधन को दिखाने के लिए","शिक्षण को व्यवस्थित और प्रभावी बनाने के लिए","समय बिताने के लिए","अन्य शिक्षकों से प्रतिस्पर्धा के लिए"],a:"शिक्षण को व्यवस्थित और प्रभावी बनाने के लिए"},
+                        {q:"शिक्षण में प्रोजेक्ट विधि का क्या लाभ है?",options:["छात्रों में स्वतंत्र सोच विकसित करना","शिक्षक का कम काम","कम समय लगना","परीक्षा में अधिक अंक"],a:"छात्रों में स्वतंत्र सोच विकसित करना"},
+                        {q:"एक शिक्षक को कक्षा में प्रश्न क्यों पूछने चाहिए?",options:["छात्रों की उपस्थिति जांचने के लिए","छात्रों की समझ का आकलन करने के लिए","समय बिताने के लिए","छात्रों को परेशान करने के लिए"],a:"छात्रों की समझ का आकलन करने के लिए"},
+                        {q:"शिक्षण में सहयोगात्मक शिक्षण का क्या महत्व है?",options:["छात्रों में टीम वर्क कौशल विकसित करना","शिक्षक का कम काम","कक्षा का प्रबंधन आसान होना","पाठ्यपुस्तक का कम उपयोग"],a:"छात्रों में टीम वर्क कौशल विकसित करना"}
+                    ],
+                    test3: [
+                        {q:"एक शिक्षक को विद्यार्थियों की व्यक्तिगत विभिन्नताओं को क्यों समझना चाहिए?",options:["प्रत्येक छात्र की आवश्यकतानुसार शिक्षण देने के लिए","केवल मनोरंजन के लिए","समय बिताने के लिए","स्कूल प्रबंधन को प्रभावित करने के लिए"],a:"प्रत्येक छात्र की आवश्यकतानुसार शिक्षण देने के लिए"},
+                        {q:"शिक्षण में प्रौद्योगिकी का उपयोग क्यों महत्वपूर्ण है?",options:["शिक्षण को रोचक और प्रभावी बनाने के लिए","केवल आधुनिक दिखने के लिए","अधिक समय लेने के लिए","छात्रों को भ्रमित करने के लिए"],a:"शिक्षण को रोचक और प्रभावी बनाने के लिए"},
+                        {q:"एक शिक्षक को नैतिक मूल्यों का पालन क्यों करना चाहिए?",options:["छात्रों के लिए आदर्श बनने के लिए","केवल नौकरी बचाने के लिए","समाज में प्रतिष्ठा के लिए","अभिभावकों को प्रभावित करने के लिए"],a:"छात्रों के लिए आदर्श बनने के लिए"},
+                        {q:"शिक्षण में सतत मूल्यांकन का क्या महत्व है?",options:["छात्रों की निरंतर प्रगति का आकलन","केवल अंतिम परीक्षा के लिए","शिक्षक के काम का आकलन","स्कूल की रिपोर्ट के लिए"],a:"छात्रों की निरंतर प्रगति का आकलन"},
+                        {q:"एक शिक्षक को कक्षा प्रबंधन क्यों महत्वपूर्ण है?",options:["प्रभावी शिक्षण-अधिगम वातावरण बनाने के लिए","केवल अनुशासन बनाए रखने के लिए","छात्रों को नियंत्रित करने के लिए","शिक्षक की शक्ति दिखाने के लिए"],a:"प्रभावी शिक्षण-अधिगम वातावरण बनाने के लिए"}
+                    ],
+                    test4: [
+                        {q:"शिक्षण में रचनात्मकता क्यों महत्वपूर्ण है?",options:["छात्रों की रचनात्मक सोच विकसित करने के लिए","केवल मनोरंजन के लिए","शिक्षक की प्रतिभा दिखाने के लिए","पाठ्यक्रम पूरा करने के लिए"],a:"छात्रों की रचनात्मक सोच विकसित करने के लिए"},
+                        {q:"एक शिक्षक को अभिभावकों से संपर्क क्यों रखना चाहिए?",options:["छात्रों के सर्वांगीण विकास के लिए","केवल शिकायतें करने के लिए","अभिभावकों को प्रभावित करने के लिए","स्कूल प्रबंधन को दिखाने के लिए"],a:"छात्रों के सर्वांगीण विकास के लिए"},
+                        {q:"शिक्षण में खेल विधि का क्या लाभ है?",options:["छात्रों को सक्रिय और रुचिकर शिक्षण","केवल मनोरंजन","समय की बर्बादी","छात्रों को अनुशासनहीन बनाना"],a:"छात्रों को सक्रिय और रुचिकर शिक्षण"},
+                        {q:"एक शिक्षक को पेशेवर विकास क्यों जारी रखना चाहिए?",options:["शिक्षण कौशल को नवीनतम बनाए रखने के लिए","केवल पदोन्नति के लिए","अधिक वेतन के लिए","दूसरों से आगे रहने के लिए"],a:"शिक्षण कौशल को नवीनतम बनाए रखने के लिए"},
+                        {q:"शिक्षण में सामाजिक संवेदनशीलता क्यों महत्वपूर्ण है?",options:["विविध पृष्ठभूमि के छात्रों को समझने के लिए","केवल पाठ्यक्रम पूरा करने के लिए","सामाजिक कार्यकर्ता बनने के लिए","अभिभावकों को प्रभावित करने के लिए"],a:"विविध पृष्ठभूमि के छात्रों को समझने के लिए"}
+                    ],
+                    test5: [
+                        {q:"एक शिक्षक को कक्षा में सकारात्मक वातावरण क्यों बनाना चाहिए?",options:["छात्रों के बेहतर सीखने के लिए","केवल खुश रहने के लिए","शिकायतों से बचने के लिए","स्कूल प्रबंधन को प्रभावित करने के लिए"],a:"छात्रों के बेहतर सीखने के लिए"},
+                        {q:"शिक्षण में प्रतिपुष्टि (Feedback) का क्या महत्व है?",options:["छात्रों की प्रगति में सुधार के लिए","केवल आलोचना करने के लिए","समय बिताने के लिए","छात्रों को नीचा दिखाने के लिए"],a:"छात्रों की प्रगति में सुधार के लिए"},
+                        {q:"एक शिक्षक को समावेशी शिक्षा क्यों अपनानी चाहिए?",options:["सभी छात्रों को शिक्षा का अवसर देने के लिए","केवल नियमों का पालन करने के लिए","अधिक काम से बचने के लिए","सरकारी योजनाओं का लाभ लेने के लिए"],a:"सभी छात्रों को शिक्षा का अवसर देने के लिए"},
+                        {q:"शिक्षण में आलोचनात्मक चिंतन क्यों महत्वपूर्ण है?",options:["छात्रों में विश्लेषणात्मक क्षमता विकसित करने के लिए","केवल तर्क करने के लिए","शिक्षक को चुनौती देने के लिए","पाठ्यक्रम को कठिन बनाने के लिए"],a:"छात्रों में विश्लेषणात्मक क्षमता विकसित करने के लिए"},
+                        {q:"एक शिक्षक को शिक्षण के नैतिक पहलुओं का पालन क्यों करना चाहिए?",options:["छात्रों के चरित्र निर्माण के लिए","केवल नौकरी बचाने के लिए","समाज में प्रतिष्ठा के लिए","अभिभावकों को प्रभावित करने के लिए"],a:"छात्रों के चरित्र निर्माण के लिए"}
+                    ]
+                }
+            },
+            reasoning: {
+                name: "Reasoning (तार्किक योग्यता)",
+                tests: {
+                    test1: [
+                        {q:"एक श्रृंखला में अगला पद ज्ञात कीजिए: 2, 6, 12, 20, 30, ?",options:["42","40","44","38"],a:"42"},
+                        {q:"यदि 'सूरज' 'चमक' से संबंधित है, तो 'चंद्रमा' किससे संबंधित है?",options:["रोशनी","तारे","रात","ठंडक"],a:"रोशनी"},
+                        {q:"एक कोड में, 'APPLE' को 'BQQMF' लिखा जाता है, तो 'ORANGE' को कैसे लिखा जाएगा?",options:["PSBOHF","PSBOFF","PSBNHF","PSBOGF"],a:"PSBOHF"},
+                        {q:"एक निश्चित कूट भाषा में, 'TEA' को '26' लिखा जाता है, 'MAT' को '34' लिखा जाता है, तो 'HAT' को क्या लिखा जाएगा?",options:["27","28","29","30"],a:"28"},
+                        {q:"एक घड़ी में 3:15 बजे हैं, घंटे और मिनट की सूइयों के बीच कितने डिग्री का कोण बनेगा?",options:["7.5°","0°","15°","30°"],a:"7.5°"}
+                    ],
+                    test2: [
+                        {q:"राम, श्याम से लंबा है। मोहन, राम से लंबा है। सबसे लंबा कौन है?",options:["राम","श्याम","मोहन","निर्धारित नहीं किया जा सकता"],a:"मोहन"},
+                        {q:"एक श्रृंखला में अगला पद ज्ञात कीजिए: A, C, F, J, ?",options:["O","N","P","Q"],a:"O"},
+                        {q:"यदि एक मैच बॉक्स में 50 माचिस हैं और 10 बॉक्स हैं, तो कुल कितनी माचिस हैं?",options:["500","50","100","250"],a:"500"},
+                        {q:"एक पिता की आयु अपने पुत्र की आयु की तीन गुनी है। 5 वर्ष बाद पिता की आयु पुत्र की आयु की दोगुनी हो जाएगी। पुत्र की वर्तमान आयु क्या है?",options:["10 वर्ष","15 वर्ष","5 वर्ष","20 वर्ष"],a:"5 वर्ष"},
+                        {q:"एक निश्चित कूट भाषा में, 'GOOD' को 'HNPE' लिखा जाता है, तो 'BEST' को कैसे लिखा जाएगा?",options:["CFTU","CFUT","CFTS","CFUS"],a:"CFTU"}
+                    ],
+                    test3: [
+                        {q:"2, 5, 10, 17, 26, ? अगली संख्या क्या होगी?",options:["37","35","38","36"],a:"37"},
+                        {q:"यदि 'कलम' 'दवात' से संबंधित है, तो 'चाकू' किससे संबंधित है?",options:["कांटा","प्लेट","कटिंग बोर्ड","चम्मच"],a:"कटिंग बोर्ड"},
+                        {q:"एक आदमी उत्तर की ओर मुख करके खड़ा है। वह दाएं मुड़ता है, फिर बाएं मुड़ता है। अब उसका मुख किस दिशा में है?",options:["उत्तर","दक्षिण","पूर्व","पश्चिम"],a:"उत्तर"},
+                        {q:"एक कोड में, 'TIGER' को 'QDFBO' लिखा जाता है, तो 'LION' को कैसे लिखा जाएगा?",options:["IFLK","IFLM","JFLK","JFLM"],a:"IFLK"},
+                        {q:"15 व्यक्ति एक कार्य को 30 दिनों में पूरा करते हैं। 10 व्यक्ति उसी कार्य को कितने दिनों में पूरा करेंगे?",options:["45 दिन","20 दिन","40 दिन","35 दिन"],a:"45 दिन"}
+                    ],
+                    test4: [
+                        {q:"एक श्रृंखला में अगला पद ज्ञात कीजिए: 1, 4, 9, 16, 25, ?",options:["36","49","64","81"],a:"36"},
+                        {q:"यदि 'पुस्तक' 'पृष्ठ' से संबंधित है, तो 'गीत' किससे संबंधित है?",options:["स्वर","संगीत","बोल","गायक"],a:"बोल"},
+                        {q:"एक निश्चित कूट भाषा में, 'RUST' को '78' लिखा जाता है, 'VAST' को '90' लिखा जाता है, तो 'FAST' को क्या लिखा जाएगा?",options:["70","72","74","76"],a:"72"},
+                        {q:"एक घन के सभी फलकों को लाल रंग से रंगा गया है। इसे 27 छोटे घनों में काटा गया है। कितने घनों के तीन फलक रंगे होंगे?",options:["8","12","6","1"],a:"8"},
+                        {q:"A, B का भाई है। C, B की माँ है। D, C का पिता है। E, D का भाई है। A का E से क्या संबंध है?",options:["पोता","भतीजा","भाई","चचेरा भाई"],a:"पोता"}
+                    ],
+                    test5: [
+                        {q:"एक श्रृंखला में अगला पद ज्ञात कीजिए: 5, 10, 17, 26, 37, ?",options:["50","48","52","54"],a:"50"},
+                        {q:"यदि 'बादल' 'बारिश' से संबंधित है, तो 'बीज' किससे संबंधित है?",options:["पौधा","मिट्टी","पानी","फल"],a:"पौधा"},
+                        {q:"एक कोड में, 'MOUSE' को 'PRVXH' लिखा जाता है, तो 'KEYBOARD' को कैसे लिखा जाएगा?",options:["NHBFRDUG","NHBERDUG","NHBERDVG","NHBFRDVG"],a:"NHBFRDUG"},
+                        {q:"एक आदमी पूर्व की ओर मुख करके खड़ा है। वह 180° घूमता है, फिर 45° दक्षिणावर्त घूमता है। अब उसका मुख किस दिशा में है?",options:["दक्षिण-पश्चिम","उत्तर-पश्चिम","दक्षिण-पूर्व","उत्तर-पूर्व"],a:"दक्षिण-पश्चिम"},
+                        {q:"एक निश्चित कूट भाषा में, 'PENCIL' को 'NKMXRJ' लिखा जाता है, तो 'PAPER' को कैसे लिखा जाएगा?",options:["MZMDQ","MZMDP","MZNDQ","NZMDQ"],a:"MZMDQ"}
+                    ]
+                }
+            }
+        };
+
+        // Global variables
+        let currentSubject = "";
+        let currentTest = "";
+        let currentQuizData = [];
+        let current = 0, score = 0, wrongList = [];
+        let timer;
+
+        // Subject selection function
+        function selectSubject(subject) {
+            currentSubject = subject;
+            renderTestSelection();
+        }
+
+        // Test selection function
+        function selectTest(test) {
+            currentTest = test;
+            currentQuizData = quizData[currentSubject].tests[test];
+            
+            // Update header
+            document.querySelector('.header-title').innerHTML = `📚 ${quizData[currentSubject].name} - Test ${test.charAt(4)}`;
+            
+            // Reset quiz state
+            current = 0;
+            score = 0;
+            wrongList = [];
+            
+            // Start timer
+            startTimer();
+            
+            // Render first question
+            renderQuestion();
+        }
+
+        // Timer Logic
+        function startTimer() {
+            let time = 300;
+            const timerEl = document.getElementById("timer");
+            clearInterval(timer);
+            timer = setInterval(()=>{
+                const m = Math.floor(time/60);
+                const s = time%60;
+                timerEl.textContent = `${m}:${s<10?"0":""}${s}`;
+                time--;
+                if(time<0){
+                    clearInterval(timer);
+                    showResult();
+                }
+            },1000);
+        }
+
+        function renderQuestion(){
+            const container = document.getElementById("main-container");
+            if(current >= currentQuizData.length){ showResult(); return; }
+            
+            const q = currentQuizData[current];
+            const shuffled = [...q.options].sort(()=>Math.random()-0.5);
+            
+            container.innerHTML = `
+                <button class="back-button" onclick="renderTestSelection()">⬅ वापस जाएं</button>
+                <h2>🎯 ${quizData[currentSubject].name} - Test ${currentTest.charAt(4)}</h2>
+                
+                <div class="question-counter" id="counter">प्रश्न ${current+1}/${currentQuizData.length}</div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                
+                <div id="quiz">
+                    <div class='question'>${current+1}. ${q.q}</div>
+                    <div class='options'>
+                        ${shuffled.map(o=>`<label><input type='radio' name='opt' value='${o}'> ${o}</label>`).join('')}
+                    </div>
+                </div>
+                <div style="text-align:center;">
+                    <button id="nextBtn" onclick="nextQuestion()" style="display:none;">अगला प्रश्न ➜</button>
+                </div>
+                <div id="result"></div>
+                <div id="wrongList"></div>
+            `;
+            
+            // Update progress bar and counter
+            document.getElementById("progress").style.width = `${((current+1)/currentQuizData.length)*100}%`;
+            
+            document.getElementById("nextBtn").style.display="none";
+            document.querySelectorAll("input").forEach(inp=>{
+                inp.addEventListener("change",()=>{
+                    const val = inp.value;
+                    const labels = document.querySelectorAll("label");
+                    labels.forEach(l=>{
+                        const text = l.innerText.trim();
+                        if(text===q.a) l.classList.add("correct");
+                        if(text===val && val!==q.a) l.classList.add("wrong");
+                    });
+                    if(val===q.a) score++;
+                    else wrongList.push({question:q.q, correct:q.a});
+                    document.getElementById("nextBtn").style.display="inline-block";
+                    document.querySelectorAll("input").forEach(i=>i.disabled=true);
+                });
+            });
+        }
+
+        function nextQuestion(){
+            current++;
+            renderQuestion();
+        }
+
+        function showResult(){
+            clearInterval(timer);
+            let wrongHTML = "";
+            if(wrongList.length > 0){
+                wrongHTML = `<div class='wrong-list'><b>❌ आपके ये प्रश्न गलत हुए हैं, कृपया नोट कर लें:</b><ul>` +
+                    wrongList.map(item => `<li>${item.question} → ✅ सही उत्तर: ${item.correct}</li>`).join('') +
+                    `</ul></div>`;
+            } else {
+                wrongHTML = `<p style="color:green; font-size: 20px; padding: 15px;">🎉 शानदार! आपने सभी उत्तर सही दिए हैं!</p>`;
+            }
+
+            document.getElementById("main-container").innerHTML=`
+                <h2>🎯 क्विज़ परिणाम</h2>
+                <p style="font-size: 22px; margin: 15px 0;">आपका स्कोर: <strong>${score} / ${currentQuizData.length}</strong></p>
+                <p>⏱️ समय समाप्त या आपने सभी प्रश्न पूरे कर लिए!</p>
+                ${wrongHTML}
+                <div class="join-section">
+                    <p>क्या आपने हमें ज्वाइन किया?</p>
+                    <button onclick="openJoinModal()">हाँ</button>
+                    <button onclick="alert('आप जब चाहें ज्वाइन कर सकते हैं।')">नहीं</button>
+                    <p style="font-size:14px; margin-top:15px; color:#475569;">हमारे चैनल पर अधिक अध्ययन सामग्री के लिए जाएं:</p>
+                    <div class="social-links">
+                        <a href="https://t.me/Govteacherupdates" target="_blank">Telegram चैनल ज्वाइन करें</a> |
+                        <a href="https://www.youtube.com/channel/UC7dTV-yw2CdSdm_xHmtUraA" target="_blank">YouTube चैनल देखें</a>
+                    </div>
+                </div>
+                <div style="text-align:center; margin-top: 20px;">
+                    <button onclick="renderTestSelection()">🔁 नया टेस्ट शुरू करें</button>
+                    <button onclick="initSubjectSelection()">🏠 होम पर वापस जाएं</button>
+                </div>`;
+        }
+
+        // Render test selection screen
+        function renderTestSelection() {
+            document.getElementById("main-container").innerHTML = `
+                <button class="back-button" onclick="initSubjectSelection()">⬅ वापस जाएं</button>
+                <h2>🎯 ${quizData[currentSubject].name} - टेस्ट चुनें</h2>
+                
+                <div class="quiz-selection">
+                    <div class="quiz-card" onclick="selectTest('test1')">
+                        <div class="icon">📝</div>
+                        <h3>टेस्ट 1</h3>
+                        <p>${quizData[currentSubject].name} के 5 महत्वपूर्ण प्रश्न</p>
+                        <button>शुरू करें</button>
+                    </div>
+                    
+                    <div class="quiz-card" onclick="selectTest('test2')">
+                        <div class="icon">🔍</div>
+                        <h3>टेस्ट 2</h3>
+                        <p>${quizData[currentSubject].name} के 5 महत्वपूर्ण प्रश्न</p>
+                        <button>शुरू करें</button>
+                    </div>
+                    
+                    <div class="quiz-card" onclick="selectTest('test3')">
+                        <div class="icon">📊</div>
+                        <h3>टेस्ट 3</h3>
+                        <p>${quizData[currentSubject].name} के 5 महत्वपूर्ण प्रश्न</p>
+                        <button>शुरू करें</button>
+                    </div>
+                    
+                    <div class="quiz-card" onclick="selectTest('test4')">
+                        <div class="icon">🎯</div>
+                        <h3>टेस्ट 4</h3>
+                        <p>${quizData[currentSubject].name} के 5 महत्वपूर्ण प्रश्न</p>
+                        <button>शुरू करें</button>
+                    </div>
+                    
+                    <div class="quiz-card" onclick="selectTest('test5')">
+                        <div class="icon">🏆</div>
+                        <h3>टेस्ट 5</h3>
+                        <p>${quizData[currentSubject].name} के 5 महत्वपूर्ण प्रश्न</p>
+                        <button>शुरू करें</button>
+                    </div>
+                </div>
+                
+                <div class="join-section">
+                    <p>अधिक प्रैक्टिस टेस्ट और स्टडी मटेरियल के लिए हमसे जुड़ें!</p>
+                    <button onclick="openJoinModal()">प्रीमियम कोर्स ज्वाइन करें</button>
+                    <p style="font-size:14px; margin-top:15px; color:#475569;">हमारे चैनल पर अधिक अध्ययन सामग्री के लिए जाएं:</p>
+                    <div class="social-links">
+                        <a href="https://t.me/Govteacherupdates" target="_blank">Telegram चैनल ज्वाइन करें</a> |
+                        <a href="https://www.youtube.com/channel/UC7dTV-yw2CdSdm_xHmtUraA" target="_blank">YouTube चैनल देखें</a>
+                    </div>
+                </div>`;
+        }
+
+        // Initialize the subject selection screen
+        function initSubjectSelection() {
+            document.querySelector('.header-title').innerHTML = '📚 Teaching Exam Quiz Platform';
+            document.getElementById("timer").textContent = "05:00";
+            
+            document.getElementById("main-container").innerHTML = `
+                <h2>🎯 अपना विषय चुनें</h2>
+                
+                <div class="subject-selection">
+                    <div class="subject-card" onclick="selectSubject('ict')">
+                        <div class="icon">💻</div>
+                        <h3>ICT</h3>
+                        <p>सूचना एवं संचार प्रौद्योगिकी</p>
+                        <p>5 टेस्ट, 25 प्रश्न</p>
+                    </div>
+                    
+                    <div class="subject-card" onclick="selectSubject('gs')">
+                        <div class="icon">📚</div>
+                        <h3>General Studies</h3>
+                        <p>सामान्य अध्ययन</p>
+                        <p>5 टेस्ट, 25 प्रश्न</p>
+                    </div>
+                    
+                    <div class="subject-card" onclick="selectSubject('teaching')">
+                        <div class="icon">👨‍🏫</div>
+                        <h3>Teaching Aptitude</h3>
+                        <p>शिक्षण अभिवृत्ति</p>
+                        <p>5 टेस्ट, 25 प्रश्न</p>
+                    </div>
+                    
+                    <div class="subject-card" onclick="selectSubject('reasoning')">
+                        <div class="icon">🧠</div>
+                        <h3>Reasoning</h3>
+                        <p>तार्किक योग्यता</p>
+                        <p>5 टेस्ट, 25 प्रश्न</p>
+                    </div>
+                </div>
+                
+                <div class="join-section">
+                    <p>अधिक प्रैक्टिस टेस्ट और स्टडी मटेरियल के लिए हमसे जुड़ें!</p>
+                    <button onclick="openJoinModal()">प्रीमियम कोर्स ज्वाइन करें</button>
+                    <p style="font-size:14px; margin-top:15px; color:#475569;">हमारे चैनल पर अधिक अध्ययन सामग्री के लिए जाएं:</p>
+                    <div class="social-links">
+                        <a href="https://t.me/Govteacherupdates" target="_blank">Telegram चैनल ज्वाइन करें</a> |
+                        <a href="https://www.youtube.com/channel/UC7dTV-yw2CdSdm_xHmtUraA" target="_blank">YouTube चैनल देखें</a>
+                    </div>
+                </div>`;
+        }
+
+        // Modal functions
+        function openJoinModal() {
+            document.getElementById('joinModal').style.display = 'flex';
+        }
+
+        function closeJoinModal() {
+            document.getElementById('joinModal').style.display = 'none';
+        }
+
+        function joinPaidCourse() {
+            window.open('https://t.me/LtGradeGS2025', '_blank');
+            closeJoinModal();
+            alert('धन्यवाद! आप हमारे प्रीमियम कोर्स के लिए रजिस्टर कर रहे हैं।');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('joinModal');
+            if (event.target === modal) {
+                closeJoinModal();
+            }
+        }
+
+        // Initialize the page
+        initSubjectSelection();
+    </script>
+</body>
+</html>
